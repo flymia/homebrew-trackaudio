@@ -17,3 +17,8 @@ Install the newly added cask:
 ```
 brew install trackaudio
 ```
+## Updates
+
+The workflow `.github/workflows/update-cask.yml` runs daily and checks for a new TrackAudio release. If there is one, it updates the cask with `Tools/updateCask.sh`, runs `brew style`, `brew audit` and a test install, and then opens a pull request.
+
+To update by hand, run `Tools/updateCask.sh` locally.

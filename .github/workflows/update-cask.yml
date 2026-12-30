@@ -1,0 +1,56 @@
+name: Update cask
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-cask
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Update cask to latest release
+        id: update
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: Tools/updateCask.sh
+
+      - name: Audit cask
+        if: steps.update.outputs.updated == 'true'
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_FROM_API: "1"
+        run: |
+          tap_dir="$(brew --repository)/Library/Taps/flymia/homebrew-trackaudio"
+          mkdir -p "$(dirname "$tap_dir")"
+          rm -rf "$tap_dir"
+          ln -s "$GITHUB_WORKSPACE" "$tap_dir"
+          brew trust --tap flymia/trackaudio
+          brew style --cask flymia/trackaudio/trackaudio
+          brew audit --cask --online flymia/trackaudio/trackaudio
+          brew install --cask flymia/trackaudio/trackaudio
+          brew uninstall --cask flymia/trackaudio/trackaudio
+
+      - name: Create pull request
+        if: steps.update.outputs.updated == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: update/trackaudio-${{ steps.update.outputs.version }}
+          commit-message: Version ${{ steps.update.outputs.version }}
+          title: Version ${{ steps.update.outputs.version }}
+          body: |
+            - Updates TrackAudio to [${{ steps.update.outputs.version }}](https://github.com/pierr3/TrackAudio/releases/tag/${{ steps.update.outputs.version }})
+            - Version and SHA256 hashes updated by `Tools/updateCask.sh`
+            - `brew style`, `brew audit` and a test install passed
+          delete-branch: true

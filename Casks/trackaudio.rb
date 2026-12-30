@@ -1,23 +1,23 @@
 cask "trackaudio" do
-    arch arm: "apple-silicon", intel: "x64"
-    version "1.4.0"
+  arch arm: "apple-silicon", intel: "x64"
 
-    on_arm do
-      sha256 "e389f031ccf3dbdba847aa225efb70c52ed6a1e52ad36597fb705b237dfed35a"
-    end
+  version "1.4.0"
+  sha256 arm:   "e389f031ccf3dbdba847aa225efb70c52ed6a1e52ad36597fb705b237dfed35a",
+         intel: "9e903645ace6b771db380b47f42c9c3697db97b652821c2898ca4ff51e6f3650"
 
-    on_intel do
-      sha256 "9e903645ace6b771db380b47f42c9c3697db97b652821c2898ca4ff51e6f3650"
-    end
+  url "https://github.com/pierr3/TrackAudio/releases/download/#{version}/trackaudio-#{version}-#{arch}.dmg"
+  name "TrackAudio"
+  desc "Next generation Audio-For-VATSIM ATC client"
+  homepage "https://github.com/pierr3/TrackAudio"
 
-    url "https://github.com/pierr3/TrackAudio/releases/download/#{version}/trackaudio-#{version}-#{arch}.dmg"
-    name "TrackAudio"
-    desc "A next generation Audio-For-VATSIM ATC Client for macOS, Linux and Windows."
-    homepage "https://github.com/pierr3/TrackAudio"
+  livecheck do
+    url :url
+    strategy :github_latest
+  end
 
-    zap trash: [
-      "~/Library/Application Support/TrackAudio"
-    ]
+  depends_on macos: :monterey
 
-    app "TrackAudio.app"
+  app "TrackAudio.app"
+
+  zap trash: "~/Library/Application Support/TrackAudio"
 end
